@@ -508,7 +508,15 @@ class CopilotACPClient:
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
+                # Read the child's stdout/stderr as UTF-8. On Windows the
+                # locale default encoding is often GBK (e.g. zh-CN), and the
+                # Copilot CLI emits UTF-8 JSON lines; decoding those with GBK
+                # raises UnicodeDecodeError in the reader thread and crashes
+                # the ACP client. errors="replace" keeps a stray invalid byte
+                # from taking down the whole session.
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 bufsize=1,
                 cwd=self._acp_cwd,
                 env=_build_subprocess_env(),
