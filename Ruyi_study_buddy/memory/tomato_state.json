@@ -1,0 +1,84 @@
+{
+  "active": null,
+  "history": [
+    {
+      "subject": "OS",
+      "duration": 25,
+      "started_at": "2026-07-20T16:32:02.877249",
+      "ended_at": "2026-07-20T16:32:02.933827",
+      "effective_minutes": 0.0,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "太难"
+    },
+    {
+      "subject": "test",
+      "duration": 25,
+      "started_at": "2026-07-20T16:33:41.252957",
+      "ended_at": "2026-07-20T16:33:41.720245",
+      "effective_minutes": 0.0,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "难"
+    },
+    {
+      "subject": "DS",
+      "duration": 25,
+      "started_at": "2026-07-20T16:33:59.492894",
+      "ended_at": "2026-07-20T16:33:59.711758",
+      "effective_minutes": 0.0,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "难"
+    },
+    {
+      "subject": "高数",
+      "duration": 25,
+      "started_at": "2026-07-20T16:37:22.770933",
+      "ended_at": "2026-07-20T16:38:09.548201",
+      "effective_minutes": 0.8,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "临时有事"
+    }
+  ],
+  "today": [
+    {
+      "subject": "test",
+      "duration": 25,
+      "started_at": "2026-07-20T16:33:41.252957",
+      "ended_at": "2026-07-20T16:33:41.720245",
+      "effective_minutes": 0.0,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "难"
+    },
+    {
+      "subject": "DS",
+      "duration": 25,
+      "started_at": "2026-07-20T16:33:59.492894",
+      "ended_at": "2026-07-20T16:33:59.711758",
+      "effective_minutes": 0.0,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "难"
+    },
+    {
+      "subject": "高数",
+      "duration": 25,
+      "started_at": "2026-07-20T16:37:22.770933",
+      "ended_at": "2026-07-20T16:38:09.548201",
+      "effective_minutes": 0.8,
+      "completed": false,
+      "interrupted": true,
+      "abandoned": false,
+      "interrupt_reason": "临时有事"
+    }
+  ]
+}
