@@ -1169,9 +1169,25 @@ function Install-SystemPackages {
             # install -- and it exits 0, so the surrounding try/catch never fires.
             # We don't ship anything from msstore, so pinning is safe.
             try {
-                $output = winget install --exact --id $pkg --source winget --silent `
-                    --accept-package-agreements --accept-source-agreements 2>&1
-                $code = $LASTEXITCODE
+                $psi = New-Object System.Diagnostics.ProcessStartInfo
+                $psi.FileName = "winget"
+                $psi.Arguments = "install --exact --id $pkg --source winget --silent --accept-package-agreements --accept-source-agreements"
+                $psi.RedirectStandardOutput = $true
+                $psi.RedirectStandardError = $true
+                $psi.UseShellExecute = $false
+                $psi.CreateNoWindow = $true
+                $proc = [System.Diagnostics.Process]::Start($psi)
+                $stdout = $proc.StandardOutput.ReadToEnd()
+                $stderr = $proc.StandardError.ReadToEnd()
+                $proc.WaitForExit(90000) | Out-Null
+                if (-not $proc.HasExited) {
+                    $proc.Kill()
+                    $stdout = "winget timed out after 90s"
+                    $code = -1
+                } else {
+                    $code = $proc.ExitCode
+                }
+                $output = ($stdout + "`n" + $stderr) -replace '\r?\n', "`n"
                 $output | Out-File -FilePath $log -Encoding utf8
                 "winget exit: $code" | Out-File -FilePath $log -Encoding utf8 -Append
                 # 0x8A15002B (-1978335189) = APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE.
@@ -1184,10 +1200,24 @@ function Install-SystemPackages {
                 # the shim reappears.
                 if ($code -eq -1978335189) {
                     "-> already-installed/no-upgrade; retrying with --force" | Out-File -FilePath $log -Encoding utf8 -Append
-                    $output = winget install --exact --id $pkg --source winget --silent --force `
-                        --accept-package-agreements --accept-source-agreements 2>&1
-                    $output | Out-File -FilePath $log -Encoding utf8 -Append
-                    "winget exit (force): $LASTEXITCODE" | Out-File -FilePath $log -Encoding utf8 -Append
+                    $psi2 = New-Object System.Diagnostics.ProcessStartInfo
+                    $psi2.FileName = "winget"
+                    $psi2.Arguments = "install --exact --id $pkg --source winget --silent --force --accept-package-agreements --accept-source-agreements"
+                    $psi2.RedirectStandardOutput = $true
+                    $psi2.RedirectStandardError = $true
+                    $psi2.UseShellExecute = $false
+                    $psi2.CreateNoWindow = $true
+                    $proc2 = [System.Diagnostics.Process]::Start($psi2)
+                    $stdout2 = $proc2.StandardOutput.ReadToEnd()
+                    $stderr2 = $proc2.StandardError.ReadToEnd()
+                    $proc2.WaitForExit(90000) | Out-Null
+                    if (-not $proc2.HasExited) {
+                        $proc2.Kill()
+                        $stdout2 = "winget (force) timed out after 90s"
+                    }
+                    $output2 = ($stdout2 + "`n" + $stderr2) -replace '\r?\n', "`n"
+                    $output2 | Out-File -FilePath $log -Encoding utf8 -Append
+                    "winget exit (force): $($proc2.ExitCode)" | Out-File -FilePath $log -Encoding utf8 -Append
                 }
             } catch {
                 $_ | Out-File -FilePath $log -Encoding utf8 -Append
@@ -3305,7 +3335,16 @@ function Stage-Node             {
         $script:_StageSkippedReason = "Node.js not available; browser tools will be unavailable until node is installed manually from https://nodejs.org/en/download/"
     }
 }
-function Stage-SystemPackages   { Install-SystemPackages }
+function Stage-SystemPackages   {
+    try {
+        Install-SystemPackages
+    } catch {
+        Write-Warn "System packages stage failed: $_"
+        Write-Warn "ripgrep/ffmpeg are optional; continuing without them."
+        Write-Warn "  ripgrep fallback: findstr / file search will be slower"
+        Write-Warn "  ffmpeg fallback: TTS voice messages will be limited"
+    }
+}
 function Stage-Repository       { Install-Repository }
 function Stage-Venv             { Resolve-UvCmd; Install-Venv }
 function Stage-Dependencies     { Resolve-UvCmd; Install-Dependencies }

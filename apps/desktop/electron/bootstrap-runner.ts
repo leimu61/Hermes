@@ -84,6 +84,23 @@ function resolveLocalInstallScript(sourceRepoRoot) {
   }
 }
 
+// The install script bundled inside the packaged desktop app's resources.
+// This lets portable builds bootstrap without internet access on first launch.
+function resolveBundledInstallScript() {
+  if (!process.resourcesPath) {
+    return null
+  }
+  const candidate = path.join(process.resourcesPath, 'scripts', installScriptName())
+
+  try {
+    fs.accessSync(candidate, fs.constants.R_OK)
+
+    return candidate
+  } catch {
+    return null
+  }
+}
+
 function bootstrapCacheDir(hermesHome) {
   return path.join(hermesHome, 'bootstrap-cache')
 }
@@ -213,6 +230,16 @@ async function resolveInstallScript({
     emit({ type: 'log', line: `[bootstrap] using local ${installScriptName()} at ${localScript}` })
 
     return { path: localScript, source: 'local', kind: installScriptKind() }
+  }
+
+  // 1.5. Packaged fallback: use the installer bundled with the desktop app.
+  //    This lets portable builds bootstrap without internet access.
+  const bundledScript = resolveBundledInstallScript()
+
+  if (bundledScript) {
+    emit({ type: 'log', line: `[bootstrap] using bundled ${installScriptName()} at ${bundledScript}` })
+
+    return { path: bundledScript, source: 'bundled', kind: installScriptKind() }
   }
 
   // 2. Packaged path: download from GitHub at the pinned commit (1B's stamp).

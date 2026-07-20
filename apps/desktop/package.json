@@ -30,6 +30,7 @@
     "dist:win": "npm run build && npm run builder -- --win",
     "dist:win:msi": "npm run build && npm run builder -- --win msi",
     "dist:win:nsis": "npm run build && npm run builder -- --win nsis",
+    "desktop:package:portable:win": "npm run build && npm run builder -- --win portable",
     "dist:linux": "npm run build && npm run builder -- --linux AppImage deb rpm",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:desktop:all": "node scripts/test-desktop.mjs all",
@@ -162,7 +163,7 @@
         ]
       }
     ],
-    "artifactName": "Hermes-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Hermes-${version}-${os}-${arch}-portable.${ext}",
     "icon": "assets/icon",
     "directories": {
       "output": "release"
@@ -184,6 +185,14 @@
       {
         "from": "assets/icon.ico",
         "to": "icon.ico"
+      },
+      {
+        "from": "../../scripts/install.ps1",
+        "to": "scripts/install.ps1"
+      },
+      {
+        "from": "../../scripts/install.sh",
+        "to": "scripts/install.sh"
       }
     ],
     "asar": true,
