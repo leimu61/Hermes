@@ -190,3 +190,5 @@ apps/desktop/demo/
 # pr-infographic-workflow reference (storage rule + lapse #8 / #COMMIT-1).
 infographic/
 memory/tomato_state.json
+memory/tomato_state.json
+memory/learning_data.json
